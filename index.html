@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Imágenes para Google Play Store</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #34a853 0%, #4285f4 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .format-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .format-btn {
+            padding: 12px 24px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .format-btn:hover {
+            border-color: #4285f4;
+        }
+
+        .format-btn.active {
+            background: #4285f4;
+            color: white;
+            border-color: #4285f4;
+        }
+
+        .format-info {
+            background: #f0f7ff;
+            border-left: 4px solid #4285f4;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .format-info strong {
+            color: #4285f4;
+        }
+
+        .upload-area {
+            border: 3px dashed #4285f4;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9ff;
+        }
+
+        .upload-area:hover {
+            border-color: #34a853;
+            background: #f0f7ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #34a853;
+            background: #e8f5e9;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            color: #999;
+            font-size: 13px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .options-panel {
+            display: none;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 10px;
+        }
+
+        .options-panel.active {
+            display: block;
+        }
+
+        .option-group {
+            margin-bottom: 15px;
+        }
+
+        .option-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .option-group select,
+        .option-group input[type="color"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .color-picker-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .color-picker-wrapper input[type="color"] {
+            width: 60px;
+            height: 40px;
+            cursor: pointer;
+        }
+
+        .color-preview {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .preview-container {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .preview-container.active {
+            display: block;
+        }
+
+        .image-preview {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .image-box {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .image-box h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .image-wrapper {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            aspect-ratio: 1;
+        }
+
+        .image-wrapper.feature {
+            aspect-ratio: 1024/500;
+        }
+
+        .image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .info-text {
+            text-align: center;
+            color: #666;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #34a853 0%, #4285f4 100%);
+            color: white;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(66, 133, 244, 0.4);
+        }
+
+        .reset-btn {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .reset-btn:hover {
+            background: #e0e0e0;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            text-align: center;
+            color: #4285f4;
+            margin-top: 20px;
+            font-weight: 600;
+        }
+
+        .tips {
+            background: #fff9e6;
+            border-left: 4px solid #fbbc04;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 5px;
+            font-size: 13px;
+        }
+
+        .tips h4 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .tips ul {
+            margin-left: 20px;
+            color: #666;
+        }
+
+        .tips li {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📱 Generador de Imágenes para Google Play Store</h1>
+        <p class="subtitle">Crea imágenes en los formatos oficiales de Google Play</p>
+
+        <div class="format-selector">
+            <button class="format-btn active" data-format="icon">Ícono de App (1024x1024)</button>
+            <button class="format-btn" data-format="feature">Gráfico Destacado (1024x500)</button>
+        </div>
+
+        <div class="format-info" id="formatInfo">
+            <strong>Ícono de la aplicación:</strong> Imagen cuadrada de 1024x1024 píxeles. Debe ser clara y reconocible. Puede ser PNG (con transparencia) o JPEG.
+        </div>
+
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">🎨</div>
+            <div class="upload-text">Haz clic o arrastra tu imagen aquí</div>
+            <div class="upload-hint">Formatos: JPG, PNG, GIF, WebP</div>
+            <input type="file" id="fileInput" accept="image/*">
+        </div>
+
+        <div class="options-panel" id="optionsPanel">
+            <div class="option-group">
+                <label>Ajuste de imagen:</label>
+                <select id="fitMode">
+                    <option value="contain">Contener (mantiene proporción, añade fondo)</option>
+                    <option value="cover">Cubrir (rellena todo, puede recortar)</option>
+                    <option value="stretch">Estirar (rellena sin mantener proporción)</option>
+                </select>
+            </div>
+
+            <div class="option-group">
+                <label>Color de fondo:</label>
+                <div class="color-picker-wrapper">
+                    <input type="color" id="bgColor" value="#ffffff">
+                    <div class="color-preview" id="colorPreview">Blanco (#FFFFFF)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="preview-container" id="previewContainer">
+            <div class="image-preview">
+                <div class="image-box">
+                    <h3>Imagen Original</h3>
+                    <div class="image-wrapper">
+                        <img id="originalImage" alt="Original">
+                    </div>
+                    <div class="info-text" id="originalInfo"></div>
+                </div>
+                <div class="image-box">
+                    <h3>Resultado Final</h3>
+                    <div class="image-wrapper" id="processedWrapper">
+                        <img id="processedImage" alt="Procesada">
+                    </div>
+                    <div class="info-text" id="processedInfo">1024 x 1024 px</div>
+                </div>
+            </div>
+
+            <div class="buttons">
+                <button class="download-btn" id="downloadBtn">⬇️ Descargar PNG</button>
+                <button class="download-btn" id="downloadJpgBtn">⬇️ Descargar JPG</button>
+                <button class="reset-btn" id="resetBtn">🔄 Nueva Imagen</button>
+            </div>
+        </div>
+
+        <div class="loading" id="loading" style="display: none;">
+            Procesando imagen...
+        </div>
+
+        <div class="tips">
+            <h4>💡 Consejos para Google Play Store:</h4>
+            <ul>
+                <li><strong>Ícono:</strong> Debe ser simple, memorable y funcionar en tamaños pequeños</li>
+                <li><strong>Sin texto:</strong> Evita poner texto en el ícono (salvo el logo de la marca)</li>
+                <li><strong>Formato:</strong> PNG con transparencia o JPG con fondo sólido</li>
+                <li><strong>Gráfico destacado:</strong> Úsalo para mostrar capturas o promociones</li>
+                <li><strong>Resolución:</strong> Debe ser exactamente 1024x1024 para ícono o 1024x500 para destacado</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const optionsPanel = document.getElementById('optionsPanel');
+        const originalImage = document.getElementById('originalImage');
+        const processedImage = document.getElementById('processedImage');
+        const processedWrapper = document.getElementById('processedWrapper');
+        const originalInfo = document.getElementById('originalInfo');
+        const processedInfo = document.getElementById('processedInfo');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const downloadJpgBtn = document.getElementById('downloadJpgBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const loading = document.getElementById('loading');
+        const formatInfo = document.getElementById('formatInfo');
+        const fitModeSelect = document.getElementById('fitMode');
+        const bgColorInput = document.getElementById('bgColor');
+        const colorPreview = document.getElementById('colorPreview');
+
+        let currentImage = null;
+        let currentFormat = 'icon';
+        let processedImageDataPNG = null;
+        let processedImageDataJPG = null;
+
+        const formatInfoTexts = {
+            icon: '<strong>Ícono de la aplicación:</strong> Imagen cuadrada de 1024x1024 píxeles. Debe ser clara y reconocible. Puede ser PNG (con transparencia) o JPEG.',
+            feature: '<strong>Gráfico destacado:</strong> Imagen de 1024x500 píxeles. Se muestra en la parte superior de tu ficha en Google Play. Debe ser llamativa y promocional.'
+        };
+
+        // Selector de formato
+        document.querySelectorAll('.format-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.format-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFormat = btn.dataset.format;
+                formatInfo.innerHTML = formatInfoTexts[currentFormat];
+                
+                if (currentFormat === 'feature') {
+                    processedWrapper.classList.add('feature');
+                    processedInfo.textContent = '1024 x 500 px';
+                } else {
+                    processedWrapper.classList.remove('feature');
+                    processedInfo.textContent = '1024 x 1024 px';
+                }
+                
+                if (currentImage) {
+                    processImage(currentImage);
+                }
+            });
+        });
+
+        // Color picker
+        bgColorInput.addEventListener('input', (e) => {
+            const color = e.target.value;
+            colorPreview.textContent = color.toUpperCase();
+            colorPreview.style.background = color;
+            colorPreview.style.color = getContrastColor(color);
+            
+            if (currentImage) {
+                processImage(currentImage);
+            }
+        });
+
+        // Fit mode
+        fitModeSelect.addEventListener('change', () => {
+            if (currentImage) {
+                processImage(currentImage);
+            }
+        });
+
+        function getContrastColor(hexColor) {
+            const r = parseInt(hexColor.substr(1, 2), 16);
+            const g = parseInt(hexColor.substr(3, 2), 16);
+            const b = parseInt(hexColor.substr(5, 2), 16);
+            const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+            return brightness > 128 ? '#000000' : '#FFFFFF';
+        }
+
+        // Upload events
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, () => uploadArea.classList.add('dragover'));
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, () => uploadArea.classList.remove('dragover'));
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            const files = e.dataTransfer.files;
+            if (files.length > 0) handleFile(files[0]);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) handleFile(e.target.files[0]);
+        });
+
+        function handleFile(file) {
+            if (!file.type.startsWith('image/')) {
+                alert('Por favor selecciona un archivo de imagen válido');
+                return;
+            }
+
+            loading.style.display = 'block';
+            previewContainer.classList.remove('active');
+            optionsPanel.classList.remove('active');
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    currentImage = img;
+                    originalImage.src = e.target.result;
+                    originalInfo.textContent = `${img.width} x ${img.height} px`;
+                    optionsPanel.classList.add('active');
+                    processImage(img);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function processImage(img) {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+
+            const width = currentFormat === 'icon' ? 1024 : 1024;
+            const height = currentFormat === 'icon' ? 1024 : 500;
+
+            canvas.width = width;
+            canvas.height = height;
+
+            const bgColor = bgColorInput.value;
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(0, 0, width, height);
+
+            const fitMode = fitModeSelect.value;
+            let sx, sy, sw, sh, dx, dy, dw, dh;
+
+            if (fitMode === 'contain') {
+                const scale = Math.min(width / img.width, height / img.height);
+                dw = img.width * scale;
+                dh = img.height * scale;
+                dx = (width - dw) / 2;
+                dy = (height - dh) / 2;
+                ctx.drawImage(img, dx, dy, dw, dh);
+            } else if (fitMode === 'cover') {
+                const scale = Math.max(width / img.width, height / img.height);
+                dw = img.width * scale;
+                dh = img.height * scale;
+                dx = (width - dw) / 2;
+                dy = (height - dh) / 2;
+                ctx.drawImage(img, dx, dy, dw, dh);
+            } else {
+                ctx.drawImage(img, 0, 0, width, height);
+            }
+
+            processedImageDataPNG = canvas.toDataURL('image/png');
+            processedImageDataJPG = canvas.toDataURL('image/jpeg', 0.95);
+            processedImage.src = processedImageDataPNG;
+
+            loading.style.display = 'none';
+            previewContainer.classList.add('active');
+        }
+
+        downloadBtn.addEventListener('click', () => {
+            if (!processedImageDataPNG) return;
+            const link = document.createElement('a');
+            const formatName = currentFormat === 'icon' ? 'icono' : 'destacado';
+            link.download = `play_store_${formatName}_${Date.now()}.png`;
+            link.href = processedImageDataPNG;
+            link.click();
+        });
+
+        downloadJpgBtn.addEventListener('click', () => {
+            if (!processedImageDataJPG) return;
+            const link = document.createElement('a');
+            const formatName = currentFormat === 'icon' ? 'icono' : 'destacado';
+            link.download = `play_store_${formatName}_${Date.now()}.jpg`;
+            link.href = processedImageDataJPG;
+            link.click();
+        });
+
+        resetBtn.addEventListener('click', () => {
+            fileInput.value = '';
+            currentImage = null;
+            previewContainer.classList.remove('active');
+            optionsPanel.classList.remove('active');
+            processedImageDataPNG = null;
+            processedImageDataJPG = null;
+        });
+    </script>
+</body>
+</html>
